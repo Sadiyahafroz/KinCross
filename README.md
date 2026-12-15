@@ -30,4 +30,4 @@ Expected layout next to `app/`: `data/atlas_rc2/candidate/` (atlas tables), `dat
 Ray Lab, Department of Computational Biology, IIIT-Delhi. See the Contact page of the web resource.
 
 ## License
-Not yet specified. The authors will add a license before public release.
+MIT (see `LICENSE`). This covers the code in this repository only. It does not cover the prediction atlas, model checkpoints or other data, whose terms will be given when they are released.
