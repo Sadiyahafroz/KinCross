@@ -12,7 +12,7 @@ live scoring service ──► KinCROSS checkpoints, SaProt embeddings, AlphaFol
 Precomputed Explore results work without the scoring service; Predict and live rankings need it.
 
 ## Requirements
-Python 3.10 or newer; the pinned packages in `requirements.txt`; about 8 GB RAM for the atlas arrays (memory-mapped); outbound HTTPS to `alphafold.ebi.ac.uk` and `rest.uniprot.org` (structure viewer and isoform checks). A GPU is needed only by the scoring service, not by this app.
+Python 3.10 or newer; the pinned packages in `requirements.txt`; enough RAM for the memory-mapped atlas arrays (not benchmarked); outbound HTTPS to `alphafold.ebi.ac.uk` and `rest.uniprot.org` (structure viewer and isoform checks). A GPU is needed only by the scoring service, not by this app.
 
 ## Configuration (environment variables)
 | Variable | Meaning | Default |
