@@ -1,33 +1,42 @@
-# KinCROSS web server (front end)
+# KinCROSS
 
-Source code of the KinCROSS web resource for kinase–substrate compatibility prediction (release 1.7.1).
-KinCROSS estimates the molecular compatibility between a human protein kinase and a candidate phosphorylation site. Scores are uncalibrated and are not phosphorylation probabilities.
+**Cross-attention modelling of kinase–substrate compatibility.**
+KinCROSS estimates how compatible a human protein kinase is with a candidate phosphorylation site (a serine, threonine or tyrosine residue), using protein sequence and AlphaFold-derived structure information.
 
-**Manuscript:** Afroz S, Ray A. KinCROSS: cross-attention modelling of kinase-family specificity and phosphosite recognition breadth. In preparation. A full citation and DOI will be added on publication.
+> **Status:** manuscript in preparation. Atlas, model checkpoints and inference code are not yet publicly available and will be released with the publication (planned through Zenodo). This repository currently contains the web-server source code.
+>
+> Afroz S, Ray A. *KinCROSS: cross-attention modelling of kinase-family specificity and phosphosite recognition breadth.* In preparation. A full citation and DOIs will be added on publication.
 
-## What is in this repository
-| Path | Content |
+## What KinCROSS does
+- Scores a kinase against a candidate site and ranks all kinases for one site, or all sites of one protein for one kinase.
+- Covers 397 human kinases. The manuscript atlas holds 464,604 candidate sites in 4,007 proteins; an extended precomputed matrix covers 383 kinases and 1,865,995 sites in 20,360 human proteins. Other proteins, sequences and structures can be scored on request.
+- Combines frozen **SaProt** sequence + structure-token representations of the kinase and of a 101-residue window around the site with a **cross-attention** network. The reported score is the logit of the mean of three independently trained models (an ensemble).
+
+## What the scores mean (and do not)
+- Scores are **uncalibrated compatibility scores**, not probabilities of phosphorylation and not experimental confirmation.
+- The model **does not reliably identify the exact responsible kinase** at a site, and family-level attribution has not been established. Use KinCROSS to prioritise sites and hypotheses, alongside independent biological evidence.
+- External annotations shown in the web server (reference databases, STRING, Human Protein Atlas) are context only and never change scores or rankings.
+
+## Using the web server
+1. **Explore:** type a site (`GSK3B S9`) to rank kinases, a kinase and protein (`CDK2 TP53`) to rank that protein's sites, or a protein (`TP53`) to browse its sites. Results can be downloaded as CSV.
+2. **Predict:** score one kinase at one site. The substrate can be a gene name or UniProt ID (isoforms such as `P04637-2` included), a pasted sequence (15–5,700 residues) or an uploaded PDB/mmCIF structure (up to 6 MB). Positions are 1-based.
+3. **Interpret:** read the percentile (share of that kinase's atlas sites with a lower score) together with the reference status. Click **Why?** for evidence and structural inputs.
+
+The web server is currently available on a restricted network only. A public address will be given here when it is released.
+
+## Repository layout
+| Folder | Content |
 |---|---|
-| `app/main.py` | FastAPI application: Explore, Predict, evidence panels, structure viewer back end, CSV exports |
-| `app/isomap.py` | Isoform-to-canonical residue mapping used for transferred reference annotations |
-| `app/web/index.html` | Single-page front end (Home, Explore, Predict, Help, About, Contact) |
-| `app/web/evaluation.html` | Methods and evaluation page |
-| `tests/` | Validation scripts used for isoform resolution, structure consistency and score checks |
-| `docs/KNOWN_LIMITATIONS.md` | Documented limitations |
+| `webserver/` | Source code of the web resource (see its README) |
+| *(to be added)* | Inference code and model manifests, with the publication |
 
-## What is not in this repository
-The prediction atlas, the extended prediction matrix, model checkpoints, the evidence database and the live scoring service are **not included** and are not yet publicly available. They are planned to be released with the publication. Without them the application cannot run end to end; the code is provided for transparency.
+Detailed methods, benchmarks and limitations are given in the manuscript and on the web server's *Methods and evaluation* page (`webserver/app/web/evaluation.html`).
 
-## Running (requires the data above)
-```
-pip install -r requirements.txt
-export KINCROSS_SCORER_URL=http://127.0.0.1:8072   # address of the live scoring service
-uvicorn app.main:app --host 127.0.0.1 --port 8062
-```
-Expected layout next to `app/`: `data/atlas_rc2/candidate/` (atlas tables), `data/full_proteome/`, `data/factors/`, `app/evidence/`.
-
-## Contact
-Ray Lab, Department of Computational Biology, IIIT-Delhi. See the Contact page of the web resource.
+## Data and code availability
+Not yet publicly available: prediction atlas, extended prediction matrix, model checkpoints, inference code. Release is planned with the publication; links will be added here.
 
 ## License
-MIT (see `LICENSE`). This covers the code in this repository only. It does not cover the prediction atlas, model checkpoints or other data, whose terms will be given when they are released.
+MIT for the code in this repository (see `LICENSE`). It does not cover the atlas, checkpoints or other data, whose terms will be given when they are released.
+
+## Contact
+Ray Lab, Department of Computational Biology, IIIT-Delhi.
