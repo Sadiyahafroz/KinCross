@@ -9,8 +9,8 @@ KinCROSS estimates how compatible a human protein kinase is with a candidate pho
 
 ## What KinCROSS does
 - Scores a kinase against a candidate site and ranks all kinases for one site, or all sites of one protein for one kinase.
-- Covers 397 human kinases. The manuscript atlas holds 464,604 candidate sites in 4,007 proteins; an extended precomputed matrix covers 383 kinases and 1,865,995 sites in 20,360 human proteins. Other proteins, sequences and structures can be scored on request.
-- Combines frozen **SaProt** sequence + structure-token representations of the kinase and of a 101-residue window around the site with a **cross-attention** network. The reported score is the logit of the mean of three independently trained models (an ensemble).
+- Covers 397 human kinases: 383 are scored from their catalytic domain and 14 (lacking a complete annotated domain) from an alternative input. The manuscript atlas holds 464,604 candidate sites in 4,007 proteins. An extended precomputed matrix (383 kinases) covers 1,865,995 sites in 20,360 canonical human proteins. Beyond these, the live scorer accepts human UniProt accessions (including isoforms), pasted sequences and uploaded structures.
+- Combines frozen **SaProt** sequence + structure-token representations of the kinase and of a 101-residue window around the site with a **cross-attention** network. The reported score is the logit of the mean of the sigmoid outputs of three independently trained models.
 
 ## What the scores mean (and do not)
 - Scores are **uncalibrated compatibility scores**, not probabilities of phosphorylation and not experimental confirmation.
@@ -27,13 +27,12 @@ The web server is currently available on a restricted network only. A public add
 ## Repository layout
 | Folder | Content |
 |---|---|
-| `webserver/` | Source code of the web resource; `webserver/DEPLOYMENT.md` explains how to set up your own server once the data is released |
-| *(to be added)* | Inference code and model manifests, with the publication |
+| `webserver/` | Source code of the web resource and set-up instructions (`webserver/DEPLOYMENT.md`) |
 
 Detailed methods, benchmarks and limitations are given in the manuscript and on the web server's *Methods and evaluation* page (`webserver/app/web/evaluation.html`).
 
 ## Data and code availability
-Not yet publicly available: prediction atlas, extended prediction matrix, model checkpoints, inference code. Release is planned with the publication; links will be added here.
+The prediction atlas and model checkpoints (Zenodo) and the portable inference code (Zenodo) are to be made public with the publication; DOIs will be added here once they resolve. The extended prediction matrix is available through the web server only. This repository alone does not run end to end: the atlas files, the evidence database and the live scoring service (GPU) are required (see `webserver/DEPLOYMENT.md`).
 
 ## License
 MIT for the code in this repository (see `LICENSE`). It does not cover the atlas, checkpoints or other data, whose terms will be given when they are released.

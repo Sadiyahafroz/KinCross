@@ -1,5 +1,5 @@
-import json, urllib.request, urllib.error, time
-B="http://localhost:8062"; UA={"User-Agent":"Mozilla/5.0 kincross-lab-check"}
+import os, json, urllib.request, urllib.error, time
+B=os.environ.get("KINCROSS_URL","http://localhost:8062"); UA={"User-Agent":"Mozilla/5.0 kincross-lab-check"}
 def post(b):
     r=urllib.request.Request(B+"/api/predict",data=json.dumps(b).encode(),headers={"Content-Type":"application/json"})
     try: x=urllib.request.urlopen(r,timeout=180); return x.status,json.loads(x.read())

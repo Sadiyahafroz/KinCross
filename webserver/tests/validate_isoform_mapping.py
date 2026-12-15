@@ -1,6 +1,7 @@
 import os
 import sys, random, json, time, re, urllib.request
 sys.path.insert(0, os.environ.get("KINCROSS_HOME",".")+"/app/evidence")
+sys.path.insert(0, os.environ.get("KINCROSS_HOME",".")+"/app")
 import isomap
 from lookup_evidence import EvidenceLookup
 E = EvidenceLookup(os.environ.get("KINCROSS_HOME",".")+"/app/evidence/evidence.sqlite")
