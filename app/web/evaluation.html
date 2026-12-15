@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KinCROSS · Methods and evaluation</title>
+<style>
+:root{--violet:#6A2FBF;--teal:#3F9C9C;--magenta:#CC34BC;--tint:#F6F1FC;--line:#E4DDEF;--ink:#23202B;--soft:#6b6678}
+*{box-sizing:border-box}body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff}
+main{max-width:860px;margin:0 auto;padding:36px 20px 70px}
+a{color:var(--violet)}h1{font-size:30px;margin:6px 0 4px;color:var(--violet)}h2{font-size:21px;margin:42px 0 8px;color:var(--violet);padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:22px 0 4px}.sub{color:var(--soft);margin:0 0 18px}.note{background:var(--tint);border-radius:14px;padding:14px 18px;margin:18px 0}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.4px}
+.scroll{overflow-x:auto}code{font:13.5px ui-monospace,Menlo,monospace;background:var(--tint);padding:1px 5px;border-radius:5px}.small{font-size:14px;color:var(--soft)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.toc a{border:1px solid var(--line);border-radius:20px;padding:4px 13px;font-size:14px;text-decoration:none}
+details{border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin:12px 0}summary{cursor:pointer;font-weight:600;color:var(--violet)}
+</style></head><body><main>
+<p><a href="/" onclick="if(history.length>1&&document.referrer){history.back();return false}">← Back to KinCROSS</a></p>
+<h1>Methods and evaluation</h1>
+<p class="sub">Technical documentation for the KinCROSS web resource.</p>
+<div class="note">This document summarises the main evaluation results of the KinCROSS manuscript (in preparation) until the manuscript is publicly available. Results that do not favour the model are included. Numbers are taken from the manuscript and its supplementary notes.</div>
+<div class="toc"><a href="#score">Scores</a><a href="#train">Training data</a><a href="#bench">Benchmarks</a><a href="#exact">Exact-kinase attribution</a><a href="#ctx">Contextual evidence</a><a href="#other">Other checks</a><a href="#tech">Technical details</a></div>
+
+<h2 id="score">1. Scores and their normalisation</h2>
+<p><b>Compatibility score (raw).</b> Three independently trained models (seeds 42, 43, 44) each give a logit. Each logit is passed through a sigmoid; the three sigmoid-transformed outputs are averaged and the mean is converted back to a logit. The result is an <i>uncalibrated model output</i>. It is not a calibrated biological probability of phosphorylation.</p>
+<p><b>Atlas percentile.</b> The share of that kinase's 464,604 manuscript-atlas sites with a lower raw score. It compares sites for one kinase.</p>
+<p><b>Standardised score (Explore).</b> For a given site, each kinase's raw score <i>s<sub>k</sub></i> is first centred on that kinase's mean raw score over all 464,604 atlas sites (<i>μ<sub>k</sub></i>), giving <i>c<sub>k</sub> = s<sub>k</sub> − μ<sub>k</sub></i>. The standardised score is then the z-score of <i>c<sub>k</sub></i> across the kinases scored at that site: <i>z<sub>k</sub> = (c<sub>k</sub> − mean<sub>j</sub> c<sub>j</sub>) / (SD<sub>j</sub> c<sub>j</sub>)</i>, with the population standard deviation. Consequently:</p>
+<ul>
+<li>Ranking kinases at a site by the standardised score is the same as ranking by <i>s<sub>k</sub> − μ<sub>k</sub></i>: each kinase's own average is removed, but its spread is not rescaled. <b>This is not the within-kinase z-score used in the manuscript</b> (where each kinase's scores are standardised across sites). In plain words: the website compares kinases at one site after removing each kinase's average; the manuscript's method standardises each kinase across sites first. On the 2,044 matched 12-candidate queries the recorded kinase ranked first in 3.38% with the website's standardisation, 8.02% with the manuscript's within-kinase z, and 8.33% would be expected by random choice.</li>
+<li>The kinase population is the set of kinases available in the mode: 397 for the manuscript atlas and for live predictions, 383 for the extended precomputed matrix. The same site can therefore have slightly different standardised scores in the extended matrix.</li>
+<li>The offsets <i>μ<sub>k</sub></i> always come from the manuscript atlas, also for proteins outside it. No other normalisation is applied. The score shown in bars, tables and downloaded CSV files is this value (CSV column <code>standardised_score</code>; raw score in <code>logit</code>).</li>
+</ul>
+<p class="small">Checked independently for GSK3B S9 and TP53 S15 and S315 against the atlas files (identical), and for TP53 S15 between the atlas and live paths (largest difference 1.2 × 10<sup>−5</sup>).</p>
+
+<h2 id="train">2. Training data</h2>
+<p>KinCROSS was developed on a curated corpus of 26,125 residue-resolved kinase–substrate annotations. In the main family-held-out design the training partition contained 19,757 positive records at 13,599 distinct substrate sites for 575 kinases (serine 63.1%, threonine 17.7%, tyrosine 19.2%). The CDK family was withheld for validation and the MAPK family for testing.</p>
+<p><b>Negative examples.</b> Negatives are other serine, threonine or tyrosine residues on the same substrate proteins (up to five per positive record) that are not annotated as phosphorylated by any kinase in the corpus; the training partition contained 95,767. They come from several sampling categories. <b>They are unannotated candidate sites, not experimentally established non-substrates</b>, and a site without a record for one kinase may be recognised by another.</p>
+
+<h2 id="bench">3. Benchmark performance</h2>
+<div class="scroll"><table><tr><th>Test</th><th>Result</th></tr>
+<tr><td>Substrate-disjoint classification: 32,004 identical kinase–site pairs, 78 kinases, 31 families (macro AUROC)</td><td>KinCROSS 0.749 · Phosformer-ST 0.774 · Kinase Library 0.780 · KinCROSS + Kinase Library 0.814. KinCROSS alone scored below both comparison tools; the combination exceeded each.</td></tr>
+<tr><td>Family-disjoint cross-validation, 50 families (AUROC per withheld family)</td><td>Median 0.880 (interquartile range 0.831–0.944); 49 of 50 families above 0.70, 41 above 0.80. Lowest: LRRK 0.624, Jak 0.707. The ten best families were all tyrosine-directed, which may partly reflect phosphoacceptor composition.</td></tr>
+<tr><td>Kinase-disjoint, substrate-disjoint, catalytic-family-disjoint development tests (mean AUROC)</td><td>0.866, 0.899, 0.868</td></tr></table></div>
+<p class="small">Implementation differences of the family-held-out evaluation (handling of the padding mask, a global negative pool, and a family-alias exception) are disclosed in the manuscript supplement, and “family-held-out” is defined by the family labels used.</p>
+<p><b>Interpretation.</b> These benchmarks separate annotated sites from alternative positions on the same proteins. Family-disjoint classification performance shows transferable recognition of phosphorylatable sites; it is <b>not</b> evidence of successful kinase-family attribution at a given site. The family counts shown in Explore are simple counts among highly ranked kinases, not validated family probabilities.</p>
+
+<h2 id="exact">4. Exact-kinase attribution (not reliable)</h2>
+<p>On a predefined benchmark of 2,694 queries, each with 12 candidate kinases, KinCROSS ranked the recorded kinase first in 26 queries (<b>0.97%</b>, 95% interval 0.63–1.37%). Chance is 8.33% (1 in 12), Kinase Library reached 8.17% and annotation frequency 30.81%. Pooled AUROC was 0.484. KinCROSS raw scores were therefore below chance for this task.</p>
+<ul>
+<li><b>Raw scores</b> (2,044 queries with full atlas coverage, 506 proteins): top-1 recovery 0.88%; a single candidate received the highest score in 1,668 queries although it was never the documented kinase, i.e. large kinase-specific offsets dominate raw scores.</li>
+<li><b>Within-kinase z-score</b> (manuscript) raised top-1 recovery to 8.02%, equal to a site-shuffled control (8.39%); annotation frequency alone recovered 29.50%. The Explore ranking uses a different standardisation (section 1) and recovered the recorded kinase first in 3.38% of these queries, below chance (8.33%).</li>
+<li><b>Ten-candidate MAPK retrieval</b> (231 sites, 130 proteins): Hits@1 6.1% versus 14.0% expected by chance; a retrained DeepKinZero reached 40.7%. This benchmark is separate from the 12-candidate test and the numbers should not be compared across the two.</li>
+<li>Counting independently supported alternative kinases as correct raised standardised top-1 recovery to 23.29% against 21.77% expected by chance, so incomplete annotation complicates the benchmark but does not explain the result.</li>
+<li>A figure of 3.67% appears in an earlier supplementary table for historical first-256 checkpoints; it is a different model and is not a result for the released ensemble.</li></ul>
+
+<h2 id="ctx">5. Evaluation of contextual evidence</h2>
+<p>Question: does adding external evidence to the KinCROSS score improve the ranking of the known kinase at a site? External evidence on the website is shown for context only. It <b>never changes scores or rankings</b>, is not model attribution, and is not a mechanism for the site.</p>
+<p class="small">This is a post-hoc analysis, not a preregistered or independent benchmark, and its “KinCROSS alone” AUROC is not a manuscript result. The manuscript's benchmark values are 0.749 (KinCROSS alone) and 0.814 (with Kinase Library) in the substrate-disjoint test, and a median of 0.880 for withheld families.</p>
+<div id="validOut"><span class="small">Loading…</span></div>
+<p class="small">The pairs are a post-hoc subset of reference annotations: none is a positive record in a frozen partition, but not every protein is unseen by the model (see the description above). The manuscript's benchmarks (sections 3 and 4) use substrate-, kinase- or family-disjoint partitions. STRING evidence may overstate gains because well-studied pairs are over-represented in interaction assays; the control built from kinase annotation count and STRING degree shows that much of the interaction gain reflects literature bias rather than mechanism.</p>
+
+<h2 id="other">6. Other checks</h2>
+<ul>
+<li><b>Sequence variants.</b> (Figure reported by the live scoring service's own test; not independently verified.) Variant scores are experimental and not validated: on 639 patient mutation events AUC was 0.56 (95% CI 0.50–0.62).</li>
+<li><b>Sequence-only inputs.</b> (Figure reported by the live scoring service's own test; not independently verified.) On 234 atlas pairs the sequence-only score differed from the structure-based score by a median of 0.35 score units (90% within 1.1, maximum 2.4). The test measures the size of the difference, not a direction or an accuracy.</li></ul>
+
+<h2 id="tech">7. Technical details</h2>
+<h3>Kinase input regions</h3>
+<p>The model reads a region of each kinase, shown in Explore as the <i>model input region</i>. For 383 kinases it is the annotated catalytic domain. Fourteen kinases without an annotated domain boundary (ATR, ATM, MTOR, PRKDC, SMG1, PIK3CA, PIK3CG, TRIO, KALRN, BCR, CHKA, FAM20C, MASTL, BAZ1B) are represented by residues 1–256 (an alternative N-terminal representation, not a catalytic domain). The manuscript reports them separately; the website lists 397 kinases in total. On the same benchmark the N-terminal input scored 0.754 (substrate-disjoint test), and the catalytic-domain input had a higher mean fold-level AUROC in family-disjoint cross-validation (0.883 versus 0.855).</p>
+<h3>Coverage by mode</h3>
+<div class="scroll"><table><tr><th>Mode</th><th>Kinases</th><th>Substrates</th></tr>
+<tr><td>Manuscript atlas (precomputed)</td><td>397</td><td>464,604 candidate sites in 4,007 proteins</td></tr>
+<tr><td>Extended precomputed matrix (website only; not in the manuscript, not available for download)</td><td>383</td><td>1,865,995 candidate sites in 20,360 human proteins</td></tr>
+<tr><td>Live ranking of kinases at a site; live ranking of sites on a protein; single-pair prediction</td><td>397</td><td>UniProt accession, gene symbol or isoform with a single-file AlphaFold model (up to 2,700 residues); pasted sequence or uploaded structure (15–5,700 residues)</td></tr></table></div>
+<h3>Structures and reproducibility</h3>
+<p>Structures come from the AlphaFold Protein Structure Database (first fragment of long proteins). The released atlas substrate-structure hashes match archived AlphaFold DB version 6 files for 3,961 of the 4,007 atlas proteins; 46 remain unresolved. Live retrieval uses the version the database reports at the time, so a structure shown in the viewer may differ from the cached model input unless the viewer states it is identical to the atlas file. Model release: <span id="relname"></span> (internal identifier <code id="rel">…</code>). Reference annotations: OmniPath; interaction evidence: STRING; localisation and tissue expression: Human Protein Atlas.</p>
+<p class="small">The atlas, model checkpoints and inference code are not yet publicly available; they will be released with the publication.</p>
+</main>
+<script>
+fetch('/api/release').then(r=>r.json()).then(d=>{document.getElementById('rel').textContent=d.atlas||'';document.getElementById('relname').textContent=d.name||''}).catch(()=>{});
+const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function load(n){try{const r=await fetch('/api/validation');if(!r.ok)throw 0;const d=await r.json();
+ let h=`<p class="small">${E(d.design)}</p><p class="small">${E(d.estimands)}</p><p>KinCROSS alone: AUROC <b>${d.kincross_only_auroc}</b> (sites weighted equally).</p><div class="scroll"><table><tr><th>Evidence added to KinCROSS</th><th>AUROC, site-weighted</th><th>Change in AUROC, protein-weighted (95% interval)</th></tr>`;
+ for(const r of d.rows)h+=`<tr><td>${E(r.label)}</td><td>${r.auroc}</td><td>${r.delta_auroc>0?'+':''}${r.delta_auroc} [${r.ci95[0]}, ${r.ci95[1]}]</td></tr>`;
+ h+=`</table></div><p>${E(d.reading)}</p>`;document.getElementById('validOut').innerHTML=h;}
+ catch(e){if(n<3)setTimeout(()=>load(n+1),1500);else document.getElementById('validOut').innerHTML='<span class="small">The table could not be loaded. Please reload the page.</span>';}}
+load(0);
+</script></body></html>
