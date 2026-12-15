@@ -1,3 +1,5 @@
+## Unreleased
+Added `KINCROSS_HOME` setting, `DEPLOYMENT.md` and example service/proxy files. No change to scores or model logic.
 # Changelog
 ## 1.7.1 (2026-12-15)
 Corrections after an independent audit: contextual-evidence evaluation described as a post-hoc analysis with labelled weightings and controls; evidence-badge wording; standardised-score description; structure provenance statement; public model name.

@@ -10,7 +10,7 @@ from starlette.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(os.environ.get("KINCROSS_HOME") or Path(__file__).resolve().parent.parent)
 ATL = ROOT / "data/atlas_rc2/candidate"
 EVD = ROOT / "data/atlas_rc2/evidence_v1"
 F = ROOT / "data/factors"

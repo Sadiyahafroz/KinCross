@@ -8,10 +8,11 @@ Source code of the KinCROSS web resource (release 1.7.1): a FastAPI application 
 | `app/isomap.py` | Isoform-to-canonical residue mapping for transferred reference annotations |
 | `app/web/index.html`, `app/web/evaluation.html` | Front end and the Methods and evaluation page |
 | `tests/` | Validation scripts (isoform resolution, structure consistency, score checks) |
+| `DEPLOYMENT.md`, `deploy/` | How to set the server up: architecture, data layout, configuration, example systemd and nginx files |
 | `KNOWN_LIMITATIONS.md`, `CHANGELOG.md` | Limitations and release history |
 
 ## Running it
-The atlas, evidence database and the live scoring service are **not included** (not yet public), so the application cannot run end to end from this repository alone.
+See **`DEPLOYMENT.md`** for the architecture, required files and configuration (`KINCROSS_HOME`, `KINCROSS_SCORER_URL`). The atlas, evidence database and the live scoring service are **not included** (not yet public), so the application cannot run end to end from this repository alone.
 With them in place:
 ```bash
 pip install -r requirements.txt

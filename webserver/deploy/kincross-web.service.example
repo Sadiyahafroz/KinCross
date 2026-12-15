@@ -1,0 +1,19 @@
+# Example systemd unit (untested template; adapt paths and user).
+# User service:  cp kincross-web.service.example ~/.config/systemd/user/kincross-web.service
+#                systemctl --user daemon-reload && systemctl --user enable --now kincross-web
+# For start at boot without login:  loginctl enable-linger <user>
+[Unit]
+Description=KinCROSS web server
+After=network-online.target
+
+[Service]
+Environment=KINCROSS_HOME=/srv/kincross
+Environment=KINCROSS_SCORER_URL=http://127.0.0.1:8072
+Environment=OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
+WorkingDirectory=/srv/kincross
+ExecStart=/srv/kincross/venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8062 --workers 1 --limit-concurrency 20
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

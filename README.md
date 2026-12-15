@@ -27,7 +27,7 @@ The web server is currently available on a restricted network only. A public add
 ## Repository layout
 | Folder | Content |
 |---|---|
-| `webserver/` | Source code of the web resource (see its README) |
+| `webserver/` | Source code of the web resource; `webserver/DEPLOYMENT.md` explains how to set up your own server once the data is released |
 | *(to be added)* | Inference code and model manifests, with the publication |
 
 Detailed methods, benchmarks and limitations are given in the manuscript and on the web server's *Methods and evaluation* page (`webserver/app/web/evaluation.html`).
