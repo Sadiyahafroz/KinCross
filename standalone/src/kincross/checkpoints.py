@@ -10,12 +10,12 @@ CHECKPOINT_SHA256 = {
     43: "b8ca63046a04643037ab0ffb8fb3b869fbe74f9e596334accb7a56fb2a006e2a",
     44: "b3f3936af7619c5972f986256c0c0c223e55fd3dc41d2aa1feeded7d86a0c78c",
 }
-# Zenodo dataset record (restricted while the paper is under review; public after release).
-ZENODO_RECORD = "24387961"
-ZENODO_FILES = {
-    "checkpoints": ("KinCROSS_checkpoints.tar.gz", "266adb110abe86afbb1946de7454a679be13c9865a1f511c974f6a77ad54f59d"),
-    "atlas": ("KinCROSS_atlas.tar.gz", "61e2005365519bdd848b8eacd7844eedc55ff5103621584a13f6fd492869b600"),
-    # proposed companion file (1.6 GB, not an archive); becomes available when it is added to the record
+# Files of the dataset record "KinCROSS prediction atlas and model checkpoints" (sha256 of each file as deposited).
+# `kincross fetch` needs the direct download link of the file, which is shown on the record page (--url).
+DATA_FILES = {
+    "checkpoints": ("KinCROSS_RC2_checkpoints_DRAFT.tar.gz", "506c0292ad3e31609f6056b8202754f9197c6376c492a5321b2362f2839c8e1e"),
+    "atlas": ("KinCROSS_RC2_atlas_DRAFT.tar.gz", "ccc841cf90fe09f7e693353f8c7d0314b86297118e592a80897494394426625f"),
+    # companion file (1.6 GB, not an archive)
     "kinase-embeddings": ("KinCROSS_kinase_embeddings.h5", "1c3789f0f957c6bf3bd1ea8eaade98c96b497667ba4a21935fe0bc8903591293"),
 }
 
@@ -33,8 +33,8 @@ def locate(root=None):
     root = root or os.environ.get("KINCROSS_CHECKPOINTS")
     if not root:
         raise KinCROSSError("CHECKPOINT_UNAVAILABLE", "no checkpoint folder given. Pass --checkpoints <folder> (containing seed42/best_model.pt, "
-                            "seed43/..., seed44/...), set KINCROSS_CHECKPOINTS, or run `kincross fetch checkpoints --dest <folder>` once "
-                            f"the Zenodo record {ZENODO_RECORD} is public")
+                            "seed43/..., seed44/...), set KINCROSS_CHECKPOINTS, or download the checkpoints from the dataset record and run "
+                            "`kincross fetch checkpoints --dest <folder> --url <direct download link>`")
     root = Path(root).expanduser()
     for base in (root, root / "checkpoints"):
         paths = {s: base / f"seed{s}" / "best_model.pt" for s in SEEDS}
@@ -50,7 +50,7 @@ def verify(paths, quiet=True):
         got = sha256(p)
         if got != CHECKPOINT_SHA256[s]:
             raise KinCROSSError("CHECKPOINT_HASH_MISMATCH", f"{p} has sha256 {got[:12]}..., expected {CHECKPOINT_SHA256[s][:12]}... "
-                                "(wrong or damaged file; re-download from the Zenodo record)")
+                                "(wrong or damaged file; re-download from the dataset record)")
     return True
 
 
@@ -70,17 +70,18 @@ def load_models(root=None, device="cpu"):
     return models
 
 
-def fetch(what, dest, record=ZENODO_RECORD):
-    """Download a file of the Zenodo dataset record, check its sha256, unpack it into `dest`."""
-    name, want = ZENODO_FILES[what]
-    url = f"https://zenodo.org/records/{record}/files/{name}?download=1"
+def fetch(what, dest, url=None):
+    """Download a file of the dataset record from its direct download link `url`, check its sha256, unpack it into `dest`."""
+    name, want = DATA_FILES[what]
+    if not url:
+        raise KinCROSSError("INVALID_INPUT", f"give the direct download link of {name} with --url (copy it from the dataset record page)")
     dest = Path(dest).expanduser(); dest.mkdir(parents=True, exist_ok=True)
     if not name.endswith(".tar.gz"):          # plain file: download, verify, move into place
         tmp = dest / (name + ".part")
         try:
             urllib.request.urlretrieve(url, tmp)
         except Exception as e:
-            raise KinCROSSError("NETWORK_ERROR", f"could not download {name} from Zenodo record {record} ({type(e).__name__}: {e})")
+            raise KinCROSSError("NETWORK_ERROR", f"could not download {name} from {url} ({type(e).__name__}: {e})")
         if sha256(tmp) != want:
             tmp.unlink(); raise KinCROSSError("CHECKPOINT_HASH_MISMATCH", f"{name}: sha256 does not match the expected {want[:12]}...; file removed")
         os.replace(tmp, dest / name); return dest
@@ -89,8 +90,8 @@ def fetch(what, dest, record=ZENODO_RECORD):
         try:
             urllib.request.urlretrieve(url, tmp)
         except Exception as e:
-            raise KinCROSSError("NETWORK_ERROR", f"could not download {name} from Zenodo record {record} ({type(e).__name__}: {e}). "
-                                "If the record is still restricted/unpublished, download the file by hand and use --checkpoints / --atlas on the unpacked folder")
+            raise KinCROSSError("NETWORK_ERROR", f"could not download {name} from {url} ({type(e).__name__}: {e}). "
+                                "If the link needs a login or an access key, download the file by hand and use --checkpoints / --atlas on the unpacked folder")
         got = sha256(tmp)
         if got != want:
             raise KinCROSSError("CHECKPOINT_HASH_MISMATCH", f"{name}: sha256 {got[:12]}... does not match the expected {want[:12]}...; not unpacked")

@@ -1,6 +1,6 @@
 # Deploying the KinCROSS web server
 
-The web server is a **front end**. It needs (1) the precomputed atlas files, (2) an offline evidence resource and (3) a separate **live scoring service** that runs the three KinCROSS checkpoints on a GPU. None of these is included in this repository. The atlas and the three checkpoints are deposited at Zenodo (DOI 10.5281/zenodo.24387961), and the inference and scoring code at Zenodo (DOI 10.5281/zenodo.24387994); both records are restricted during peer review (intended to be made public on acceptance). The evidence reader `app/evidence/lookup_evidence.py` is included, but not its database.
+The web server is a **front end**. It needs (1) the precomputed atlas files, (2) an offline evidence resource and (3) a separate **live scoring service** that runs the three KinCROSS checkpoints on a GPU. None of these is included in this repository. The atlas and the three checkpoints are deposited at Figshare (DOI 10.6084/m9.figshare.35398567), and the inference and scoring code at Figshare (DOI 10.6084/m9.figshare.35398948); both records are under embargo during peer review (intended to be made public on acceptance). The evidence reader `app/evidence/lookup_evidence.py` is included, but not its database.
 
 ## Architecture
 ```
@@ -21,9 +21,9 @@ Python 3.10 (tested: 3.10.12, Linux x86-64; other versions untested). The pinned
 | `KINCROSS_SCORER_URL` | Address of the live scoring service | `http://127.0.0.1:8072` |
 
 ## Expected files under `KINCROSS_HOME`
-The prediction atlas deposited at Zenodo (DOI 10.5281/zenodo.24387961, restricted during peer review) holds `kinases.tsv`, `sites.tsv`, `scores.npy`, `kinase_mean.npy`, `site_mean.npy`, `site_percentile.npy`, `structure_sources.tsv`, `excluded_sites.tsv`, `MANIFEST.json` and `README.md`. **It is not a drop-in `data/atlas_rc2/candidate/` folder**: the server needs the following additional items, which are not in that deposit.
+The prediction atlas deposited at Figshare (DOI 10.6084/m9.figshare.35398567, under embargo during peer review) holds `kinases.tsv`, `sites.tsv`, `scores.npy`, `kinase_mean.npy`, `site_mean.npy`, `site_percentile.npy`, `structure_sources.tsv`, `excluded_sites.tsv`, `MANIFEST.json` and `README.md`. **It is not a drop-in `data/atlas_rc2/candidate/` folder**: the server needs the following additional items, which are not in that deposit.
 
-| Path (under `KINCROSS_HOME`) | In the Zenodo atlas? | What it is and how to obtain it |
+| Path (under `KINCROSS_HOME`) | In the Figshare atlas? | What it is and how to obtain it |
 |---|---|---|
 | `data/atlas_rc2/candidate/kinases.tsv`, `scores.npy`, `kinase_mean.npy`, `structure_sources.tsv` | yes | copy from the atlas archive |
 | `data/atlas_rc2/candidate/sites.tsv` | **only without the `sequence` column** | `main.py` reads `accession, position_1based, site, gene, sequence`; the deposited table has no `sequence` column (it holds the 101-residue window around each site, shown as the site window). It must be added from the UniProt canonical sequences of the 4,007 atlas proteins; this repository contains no script for it, and the server fails at start-up without the column. |
@@ -40,7 +40,7 @@ The prediction atlas deposited at Zenodo (DOI 10.5281/zenodo.24387961, restricte
 | `data/full_proteome/` | no | extended precomputed matrix (optional; available through the lab web server only) |
 | `data/af_cache/`, `data/iso_cache/` | no | caches created at run time (writable) |
 
-**Status.** With the items marked "no" supplied, the server starts and answers the Explore queries. This repository does not contain the scripts that produce `release.json`, `structure_confidence.npy`, the `sequence` column, `evidence.sqlite` or the `analysis/` result files, so a third party cannot yet rebuild the complete site from GitHub and Zenodo alone. The repository is provided as the source of the web interface and its API; the model, checkpoints and the scoring workflow are in the Zenodo records.
+**Status.** With the items marked "no" supplied, the server starts and answers the Explore queries. This repository does not contain the scripts that produce `release.json`, `structure_confidence.npy`, the `sequence` column, `evidence.sqlite` or the `analysis/` result files, so a third party cannot yet rebuild the complete site from GitHub and the Figshare records alone. The repository is provided as the source of the web interface and its API; the model, checkpoints and the scoring workflow are in the Figshare records.
 
 ## Live scoring service contract
 The app calls these endpoints (JSON over HTTP, same network, not exposed publicly): `GET /health`; `POST /score` (one kinase–site pair; substrate given as accession, sequence or structure); `POST /rank-kinases` (all kinases at one site); `POST /rank-sites` (all sites of a protein for one kinase). The service returns uncalibrated logits identical to the atlas for atlas-comparable inputs and enforces its own size and rate limits. The scoring service is not part of this repository.

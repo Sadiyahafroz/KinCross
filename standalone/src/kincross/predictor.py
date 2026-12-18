@@ -432,7 +432,7 @@ class KinCROSS:
     def atlas_lookup(self, kinase, substrate_acc, position):
         """Released atlas value (383 kinases x 464,604 sites), needs atlas=<folder with scores.npy, kinases.tsv, sites.tsv>."""
         if self.atlas is None:
-            raise KinCROSSError("MISSING_DEPENDENCY", "pass atlas=<folder> (unpacked KinCROSS_atlas.tar.gz from Zenodo) to use atlas lookups")
+            raise KinCROSSError("MISSING_DEPENDENCY", "pass atlas=<folder> (the unpacked atlas archive from the dataset record) to use atlas lookups")
         import csv
         row = self.catalog.resolve(kinase)
         if not hasattr(self, "_atlas_idx"):

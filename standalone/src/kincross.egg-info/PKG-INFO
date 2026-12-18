@@ -26,18 +26,18 @@ SaProt-650M + Foldseek 3Di input recipe are the released ones. Not a statement t
 | Item | Where from | Size |
 |---|---|---|
 | This package | `pip install .` (Python 3.10+) | small |
-| 3 checkpoints (`seed42/43/44/best_model.pt`) | Zenodo dataset record 10.5281/zenodo.24387961 (file `KinCROSS_checkpoints.tar.gz`; restricted during review, public after release) | 59 MB |
+| 3 checkpoints (`seed42/43/44/best_model.pt`) | dataset record (file `KinCROSS_RC2_checkpoints_DRAFT.tar.gz`) | 59 MB |
 | SaProt-650M (AF2) weights | `huggingface-cli download westlake-repl/SaProt_650M_AF2 --local-dir SaProt_650M_AF2` | 2.6 GB |
 | Foldseek | `conda install -c conda-forge -c bioconda foldseek` or the release binaries at github.com/steineggerlab/foldseek | ~100 MB |
 | Internet (first use only) | `alphafold.ebi.ac.uk`, `rest.uniprot.org` (not needed if you give structures yourself or everything is cached) | |
 | Optional: released kinase embedding file | not yet deposited (see UNRESOLVED.md) | ~1.6 GB |
-| Optional: released atlas (for `kincross atlas`) | Zenodo `KinCROSS_atlas.tar.gz` | 660 MB |
+| Optional: released atlas (for `kincross atlas`) | dataset record (file `KinCROSS_RC2_atlas_DRAFT.tar.gz`) | 660 MB |
 
 ```bash
 python -m venv kc && source kc/bin/activate
 pip install .                      # or: pip install -r requirements.txt && pip install --no-deps .
-kincross fetch checkpoints --dest ./kincross_data        # after the Zenodo record is public; checks sha256, then unpacks
-#   offline / before release: unpack the archive yourself and pass  --checkpoints <folder with seed42/ seed43/ seed44/>
+kincross fetch checkpoints --dest ./kincross_data --url <direct download link of the file>   # checks sha256, then unpacks
+#   or: unpack the archive yourself and pass  --checkpoints <folder with seed42/ seed43/ seed44/>
 kincross verify --checkpoints ./kincross_data/checkpoints
 kincross doctor --checkpoints ./kincross_data/checkpoints --saprot ./SaProt_650M_AF2    # tells you what is still missing
 ```

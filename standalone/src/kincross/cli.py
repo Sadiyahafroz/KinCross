@@ -134,7 +134,7 @@ def cmd_verify(a):
 
 def cmd_fetch(a):
     from . import checkpoints as ck
-    d = ck.fetch(a.what, a.dest, a.record)
+    d = ck.fetch(a.what, a.dest, a.url)
     print(f"unpacked into {d}")
     return 0
 
@@ -200,8 +200,8 @@ def main(argv=None):
     e.add_argument("--include-fallback", action="store_true"); _common(e); e.set_defaults(f=cmd_embed)
     k = sp.add_parser("kinases", help="list supported kinases"); k.set_defaults(f=cmd_kinases)
     v = sp.add_parser("verify", help="check checkpoint sha256"); v.add_argument("--checkpoints"); v.set_defaults(f=cmd_verify)
-    fe = sp.add_parser("fetch", help="download checkpoints or atlas from the Zenodo dataset record (public after release)")
-    fe.add_argument("what", choices=["checkpoints", "atlas", "kinase-embeddings"]); fe.add_argument("--dest", required=True); fe.add_argument("--record", default="24387961"); fe.set_defaults(f=cmd_fetch)
+    fe = sp.add_parser("fetch", help="download checkpoints, atlas or kinase embeddings from the dataset record (needs the direct download link, --url)")
+    fe.add_argument("what", choices=["checkpoints", "atlas", "kinase-embeddings"]); fe.add_argument("--dest", required=True); fe.add_argument("--url", help="direct download link of the file, from the dataset record page"); fe.set_defaults(f=cmd_fetch)
     d = sp.add_parser("doctor", help="report what is installed / missing"); d.add_argument("--checkpoints"); d.add_argument("--saprot"); d.add_argument("--foldseek")
     d.add_argument("--cache", default="~/.cache/kincross"); d.set_defaults(f=cmd_doctor)
     at = sp.add_parser("atlas", help="look a pair up in the released atlas (no model run)")

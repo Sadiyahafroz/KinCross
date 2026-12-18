@@ -10,7 +10,7 @@ CODES = {
     "UNSUPPORTED_LENGTH": "protein is shorter or longer than the supported range",
     "STRUCTURE_NOT_FOUND": "no AlphaFold model exists for this accession (or no structure was supplied)",
     "STRUCTURE_UNREADABLE": "structure file could not be read or does not match the sequence",
-    "NETWORK_ERROR": "an online service (AlphaFold DB, UniProt, Zenodo) could not be reached",
+    "NETWORK_ERROR": "an online service (AlphaFold DB, UniProt, or the data repository) could not be reached",
     "MISSING_DEPENDENCY": "Foldseek or the SaProt weights were not found",
     "CHECKPOINT_UNAVAILABLE": "model checkpoint file not found",
     "CHECKPOINT_HASH_MISMATCH": "model checkpoint does not match the released sha256",

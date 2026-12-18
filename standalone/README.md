@@ -9,21 +9,47 @@ SaProt-650M + Foldseek 3Di input recipe are the released ones. Not a statement t
 | Item | Where from | Size |
 |---|---|---|
 | This package | `pip install .` (Python 3.10+) | small |
-| 3 checkpoints (`seed42/43/44/best_model.pt`) | Zenodo dataset record 10.5281/zenodo.24387961 (file `KinCROSS_checkpoints.tar.gz`; restricted during review, public after release) | 59 MB |
+| 3 checkpoints (`seed42/43/44/best_model.pt`) | Figshare dataset record, DOI 10.6084/m9.figshare.35398567 (file `KinCROSS_RC2_checkpoints_DRAFT.tar.gz`) | 59 MB |
 | SaProt-650M (AF2) weights | `huggingface-cli download westlake-repl/SaProt_650M_AF2 --local-dir SaProt_650M_AF2` | 2.6 GB |
 | Foldseek | `conda install -c conda-forge -c bioconda foldseek` or the release binaries at github.com/steineggerlab/foldseek | ~100 MB |
 | Internet (first use only) | `alphafold.ebi.ac.uk`, `rest.uniprot.org` (not needed if you give structures yourself or everything is cached) | |
-| Optional (recommended for exact reproduction): released kinase embeddings `KinCROSS_kinase_embeddings.h5` | Zenodo dataset record once added (`kincross fetch kinase-embeddings --dest .`); otherwise computed from AlphaFold on first use | 1.6 GB |
-| Optional: released atlas (for `kincross atlas`) | Zenodo `KinCROSS_atlas.tar.gz` | 660 MB |
+| Optional (recommended for exact reproduction): released kinase embeddings `KinCROSS_kinase_embeddings.h5` | Figshare dataset record, DOI 10.6084/m9.figshare.35398567 (`kincross fetch kinase-embeddings --dest . --url <direct download link>`); otherwise computed from AlphaFold on first use | 1.6 GB |
+| Optional: released atlas (for `kincross atlas`) | Figshare dataset record, DOI 10.6084/m9.figshare.35398567 (file `KinCROSS_RC2_atlas_DRAFT.tar.gz`) | 660 MB |
 
 ```bash
 python -m venv kc && source kc/bin/activate
 pip install .                      # or: pip install -r requirements.txt && pip install --no-deps .
-kincross fetch checkpoints --dest ./kincross_data        # after the Zenodo record is public; checks sha256, then unpacks
-#   offline / before release: unpack the archive yourself and pass  --checkpoints <folder with seed42/ seed43/ seed44/>
+kincross fetch checkpoints --dest ./kincross_data --url <direct download link of the file>   # checks sha256, then unpacks
+#   or: unpack the archive yourself and pass  --checkpoints <folder with seed42/ seed43/ seed44/>
 kincross verify --checkpoints ./kincross_data/checkpoints
 kincross doctor --checkpoints ./kincross_data/checkpoints --saprot ./SaProt_650M_AF2    # tells you what is still missing
 ```
+
+### Getting the data files (Figshare)
+
+The checkpoints, atlas and kinase embeddings are in the Figshare dataset record, DOI [10.6084/m9.figshare.35398567](https://doi.org/10.6084/m9.figshare.35398567). This package is archived in the Figshare software record, DOI [10.6084/m9.figshare.35398948](https://doi.org/10.6084/m9.figshare.35398948). Both records are under embargo during peer review and are intended to be made public on acceptance.
+
+**Once the dataset record is public**: open the record page, copy the direct download link of the file and let `kincross fetch` download, check and unpack it. The links are copied from the record page; they are not built into the package.
+
+```bash
+kincross fetch checkpoints --dest ./kincross_data --url "<download link of KinCROSS_RC2_checkpoints_DRAFT.tar.gz>"
+kincross fetch atlas --dest ./kincross_data --url "<download link of KinCROSS_RC2_atlas_DRAFT.tar.gz>"            # optional
+kincross fetch kinase-embeddings --dest ./kincross_data --url "<download link of KinCROSS_kinase_embeddings.h5>"  # optional
+```
+
+**During the embargo (manual local-file loading)**: obtain the files from the corresponding author or through the private access link given to reviewers, put them in one folder and unpack them yourself. Nothing needs the internet for this step.
+
+```bash
+shasum -a 256 KinCROSS_RC2_checkpoints_DRAFT.tar.gz     # expect 506c0292ad3e31609f6056b8202754f9197c6376c492a5321b2362f2839c8e1e
+tar -xzf KinCROSS_RC2_checkpoints_DRAFT.tar.gz -C ./kincross_data      # creates ./kincross_data/checkpoints/seed42|43|44/best_model.pt
+shasum -a 256 KinCROSS_RC2_atlas_DRAFT.tar.gz           # expect ccc841cf90fe09f7e693353f8c7d0314b86297118e592a80897494394426625f
+tar -xzf KinCROSS_RC2_atlas_DRAFT.tar.gz -C ./kincross_data            # optional; creates ./kincross_data/atlas/
+kincross verify --checkpoints ./kincross_data/checkpoints              # checks each checkpoint against its pinned sha256
+kincross score ... --checkpoints ./kincross_data/checkpoints            # and, for atlas look-ups: kincross atlas --atlas ./kincross_data/atlas ...
+```
+
+A local `KinCROSS_kinase_embeddings.h5` is passed with `--kinase-embeddings` (its sha256 is `1c3789f0f957c6bf3bd1ea8eaade98c96b497667ba4a21935fe0bc8903591293`); without it the kinase embeddings are computed from AlphaFold on first use.
+`kincross fetch` has not been tested against Figshare, because the records are embargoed; the local-file route above does not depend on it.
 
 Checkpoints are PyTorch pickles. They are loaded only after their sha256 matches the released values (`5f773073…`, `b8ca6304…`, `b3f39369…`); never point `--checkpoints` at files you did not download from the record.
 
@@ -108,11 +134,11 @@ kincross atlas --atlas <unpacked atlas folder> --kinase AKT1 --substrate P17535 
 
 ## Citing and attribution
 
-If you use KinCROSS, please cite: Afroz, S. & Ray, A. *Contextual protein modelling reveals the multiscale organisation of kinase–substrate compatibility.* Manuscript in preparation. Data and checkpoints: Zenodo 10.5281/zenodo.24387961; code: 10.5281/zenodo.24387994.
+If you use KinCROSS, please cite: Afroz, S. & Ray, A. *Contextual protein modelling reveals the multiscale organisation of kinase–substrate compatibility.* Manuscript in preparation. Data and checkpoints: Figshare, DOI 10.6084/m9.figshare.35398567 ("KinCROSS prediction atlas and model checkpoints"); code: Figshare, DOI 10.6084/m9.figshare.35398948 ("KinCROSS source code").
 The pipeline relies on, and you should also cite, SaProt (Su et al., ICLR 2024; MIT licence), Foldseek (van Kempen et al., Nat Biotechnol 2024), the AlphaFold Protein Structure Database (Jumper et al., Nature 2021; Varadi et al., Nucleic Acids Res 2022; CC-BY-4.0) and UniProt (CC-BY-4.0).
 
 ## Verify the download
 
-`SHA256SUMS.txt` next to the zip lists its sha256 (`shasum -a 256 -c SHA256SUMS.txt`). Checkpoints and the optional kinase-embedding file are checked against pinned sha256 values by `kincross verify` / `kincross fetch`.
+The package zip `KinCROSS_standalone_1.0.0.zip` in the Figshare software record has sha256 `4452419bba9cf97912501f9b0a87b03ce655c37f5c23117be33e6b3a1f409ab0` (`shasum -a 256 KinCROSS_standalone_1.0.0.zip`). Checkpoints and the optional kinase-embedding file are checked against pinned sha256 values by `kincross verify` / `kincross fetch`.
 
 Licence: MIT (code). Third-party components and data: see LICENCE_NOTES.md.

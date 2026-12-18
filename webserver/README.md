@@ -22,4 +22,4 @@ export KINCROSS_HOME=/path/to/folder/containing/data   # see DEPLOYMENT.md
 export KINCROSS_SCORER_URL=http://127.0.0.1:8072   # address of the live scoring service
 uvicorn app.main:app --host 127.0.0.1 --port 8062
 ```
-Expected layout next to `app/`: `data/atlas_rc2/candidate/`, `data/atlas_rc2/evidence_v1/`, `data/full_proteome/`, `data/factors/`, `analysis/`, `app/evidence/`. **The Zenodo atlas does not by itself provide this layout**: `DEPLOYMENT.md` lists, file by file, what is deposited, what is missing and where each file comes from. The `tests/` scripts read `KINCROSS_HOME` (the folder that contains `app/` and `data/`).
+Expected layout next to `app/`: `data/atlas_rc2/candidate/`, `data/atlas_rc2/evidence_v1/`, `data/full_proteome/`, `data/factors/`, `analysis/`, `app/evidence/`. **The Figshare atlas does not by itself provide this layout**: `DEPLOYMENT.md` lists, file by file, what is deposited, what is missing and where each file comes from. The `tests/` scripts read `KINCROSS_HOME` (the folder that contains `app/` and `data/`).

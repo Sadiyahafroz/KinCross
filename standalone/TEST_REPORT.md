@@ -10,7 +10,7 @@ The Mac has no GPU, SaProt weights, Foldseek or kinase embedding store, and noth
 | Model classes `model.py` | byte-identical copy of the frozen code package file (sha256 `b2608f03…`, source hash f895d4a7… of the training script) |
 | Embedding recipe `embed.py` (AlphaFold fetch, mmCIF→PDB, Foldseek 3Di, pLDDT<70 → `#`, SaProt last layer) | the portable scorer's `kincross_embed.py`, changed only to: take paths as arguments, explicit error codes, no server/lab paths, find Foldseek on PATH |
 | Score aggregation, window (±50, zero padded), kinase domain slice (padded 604 + mask), residue checks | the portable scorer's logic, re-written as a library (`predictor.py`) |
-| Checkpoint pinning (sha256) | as in the scorer, plus offline folder path, Zenodo fetch with archive hash |
+| Checkpoint pinning (sha256) | as in the scorer, plus offline folder path, fetch from a download link with archive hash |
 | NEW | CLI (`score`, `batch`, `embed`, `kinases`, `verify`, `fetch`, `doctor`, `atlas`), Python API, per-protein disk cache, kinase×site batching with GPU-OOM back-off, per-row error reporting, 14-fallback-kinase handling, optional web-style standardised score, sequence+structure input, tests |
 
 Verified: the kinase window table (383 domain + 14 first-256) equals what the released scorer derives from the training script and the v2 extension – 397 kinases, 0 mismatches (`tools/validate_catalog_against_training_script.py`). No domain exceeds 604 residues (max exactly 604), so nothing is truncated.

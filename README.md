@@ -24,7 +24,7 @@ Scores are **relative compatibility logits, not probabilities** that a kinase ph
 
 ```bash
 cd standalone && pip install .
-kincross fetch checkpoints --dest data                    # model weights (Zenodo, sha256-checked)
+kincross fetch checkpoints --dest data --url "<download link>"   # model weights (Figshare, sha256-checked); see below for the embargo period
 huggingface-cli download westlake-repl/SaProt_650M_AF2 --local-dir SaProt_650M_AF2
 # Foldseek: conda install -c conda-forge -c bioconda foldseek
 kincross score --kinase CDK2 --substrate P04637 --position 315 --checkpoints data --saprot SaProt_650M_AF2
@@ -59,22 +59,24 @@ On a GPU server, the package reproduced the released web-server scores for seven
 |---|---|
 | Web-server source code | [`webserver/`](webserver/) |
 | Standalone inference package | [`standalone/`](standalone/) |
-| Prediction atlas, model checkpoints (and kinase embeddings, once added) | [Zenodo dataset](https://doi.org/10.5281/zenodo.24387961) |
-| Inference, training and analysis code | [Zenodo software](https://doi.org/10.5281/zenodo.24387994) |
+| Prediction atlas, model checkpoints and kinase embeddings | [Figshare dataset, DOI 10.6084/m9.figshare.35398567](https://doi.org/10.6084/m9.figshare.35398567) (CC-BY-4.0) |
+| Inference, training and analysis code (includes the standalone package as `KinCROSS_standalone_1.0.0.zip`) | [Figshare software, DOI 10.6084/m9.figshare.35398948](https://doi.org/10.6084/m9.figshare.35398948) (MIT) |
 
-The Zenodo records are currently restricted; access can be requested from the corresponding author. Training data come from published resources whose licences differ and are not redistributed. Full web-server deployment needs data assets that are not in this repository; see [DEPLOYMENT.md](webserver/DEPLOYMENT.md).
+The `standalone/` folder of this repository is the same code as `KinCROSS_standalone_1.0.0.zip` in the Figshare software record (sha256 `4452419bba9cf97912501f9b0a87b03ce655c37f5c23117be33e6b3a1f409ab0`), apart from the Figshare DOIs and download instructions added to its README and licence notes.
+
+**During peer review both Figshare records are under embargo** and are intended to be made public on acceptance. Until then, obtain the files from the corresponding author or through the private access link given to reviewers, and load them from local files: unpack the checkpoint (and optional atlas) archives, check their sha256, and pass `--checkpoints <folder>` (and `--atlas <folder>`). The exact commands are in [standalone/README.md](standalone/README.md#getting-the-data-files-figshare). After release, `kincross fetch ... --url <download link copied from the record page>` downloads and checks the files; this has not been tested against Figshare, because the records are embargoed. Training data come from published resources whose licences differ and are not redistributed. Full web-server deployment needs data assets that are not in this repository; see [DEPLOYMENT.md](webserver/DEPLOYMENT.md).
 
 Third-party components used by the standalone package are not bundled: SaProt (MIT), Foldseek (GPL-3.0), AlphaFold DB models (CC-BY-4.0), UniProt (CC-BY-4.0). See [standalone/LICENCE_NOTES.md](standalone/LICENCE_NOTES.md).
 
 ## Citation
 
-Afroz, S. & Ray, A. *Contextual protein modelling reveals the multiscale organisation of kinase–substrate compatibility.* Manuscript in preparation.
+Afroz, S. & Ray, A. *Contextual protein modelling reveals the multiscale organisation of kinase–substrate compatibility.* Manuscript in preparation. Data: Figshare, DOI 10.6084/m9.figshare.35398567. Code: Figshare, DOI 10.6084/m9.figshare.35398948.
 
 Please also cite SaProt (Su et al., ICLR 2024) and AlphaFold (Jumper et al., Nature 2021; Varadi et al., Nucleic Acids Res 2022).
 
 ## Licence
 
-Source code: MIT. Data and model assets: see the Zenodo records for their licence terms.
+Source code: MIT. Atlas, checkpoints and kinase embeddings (Figshare dataset record): CC-BY-4.0. Third-party components are not bundled; see [standalone/LICENCE_NOTES.md](standalone/LICENCE_NOTES.md).
 
 ## Contact
 
