@@ -1,6 +1,6 @@
 # Deploying the KinCROSS web server
 
-The web server is a **front end**. It needs (1) the precomputed atlas files, (2) an offline evidence resource and (3) a separate **live scoring service** that runs the three KinCROSS checkpoints on a GPU. None of these is included in this repository (the atlas and checkpoints are to be released through Zenodo with the publication). The evidence reader `app/evidence/lookup_evidence.py` is included, but not its database.
+The web server is a **front end**. It needs (1) the precomputed atlas files, (2) an offline evidence resource and (3) a separate **live scoring service** that runs the three KinCROSS checkpoints on a GPU. None of these is included in this repository. The atlas and the three checkpoints are deposited at Zenodo (DOI 10.5281/zenodo.24387961), and the inference and scoring code at Zenodo (DOI 10.5281/zenodo.24387994); both records are restricted during peer review. The evidence reader `app/evidence/lookup_evidence.py` is included, but not its database.
 
 ## Architecture
 ```
@@ -21,17 +21,26 @@ Python 3.10 (tested: 3.10.12, Linux x86-64; other versions untested). The pinned
 | `KINCROSS_SCORER_URL` | Address of the live scoring service | `http://127.0.0.1:8072` |
 
 ## Expected files under `KINCROSS_HOME`
-| Path | Content |
-|---|---|
-| `data/atlas_rc2/candidate/` | `kinases.tsv`, `sites.tsv`, `scores.npy` (kinases × sites), `kinase_mean.npy`, `release.json`, `structure_sources.tsv` |
-| `data/atlas_rc2/evidence_v1/` | `structure_confidence.npy` (per-site pLDDT) |
-| `data/full_proteome/` | extended precomputed matrix (optional; enables the extended atlas) |
-| `data/factors/` | STRING links/aliases (v12.0), Human Protein Atlas subcellular location and consensus RNA expression, OmniPath enzyme–substrate table |
-| `data/iso_canon_map.json` | UniProt entries whose isoform 1 is not canonical (built by `tests/build_iso_canon_map.py`) |
-| `app/evidence/` | `lookup_evidence.py` (included) and `evidence.sqlite` (about 130 MB, built from STRING, Human Protein Atlas and OmniPath; not included) |
-| `app/web/3Dmol-min.js` | 3Dmol.js viewer library (third-party; download it, it is not included) |
-| `analysis/factor_test_results_pair*.json` | stored contextual-evidence evaluation results shown on the Methods and evaluation page |
-| `data/af_cache/`, `data/iso_cache/` | caches created at run time (writable) |
+The prediction atlas deposited at Zenodo (DOI 10.5281/zenodo.24387961, restricted during peer review) holds `kinases.tsv`, `sites.tsv`, `scores.npy`, `kinase_mean.npy`, `site_mean.npy`, `site_percentile.npy`, `structure_sources.tsv`, `excluded_sites.tsv`, `MANIFEST.json` and `README.md`. **It is not a drop-in `data/atlas_rc2/candidate/` folder**: the server needs the following additional items, which are not in that deposit.
+
+| Path (under `KINCROSS_HOME`) | In the Zenodo atlas? | What it is and how to obtain it |
+|---|---|---|
+| `data/atlas_rc2/candidate/kinases.tsv`, `scores.npy`, `kinase_mean.npy`, `structure_sources.tsv` | yes | copy from the atlas archive |
+| `data/atlas_rc2/candidate/sites.tsv` | **only without the `sequence` column** | `main.py` reads `accession, position_1based, site, gene, sequence`; the deposited table has no `sequence` column (it holds the 101-residue window around each site, shown as the site window). It must be added from the UniProt canonical sequences of the 4,007 atlas proteins; this repository contains no script for it, and the server fails at start-up without the column. |
+| `data/atlas_rc2/candidate/release.json` | no | release metadata (name, kinase and site counts, model identifier); not deposited, and no template is provided |
+| `data/atlas_rc2/evidence_v1/structure_confidence.npy` | no | array of shape (2, number of sites): pLDDT at the site and median pLDDT of the local window, computed from the AlphaFold files listed in `structure_sources.tsv`; not deposited, and no script is provided |
+| `data/factors/subcellular_location.tsv.zip`, `rna_tissue_consensus.tsv.zip` | no | Human Protein Atlas downloads (release not recorded in this repository) |
+| `data/factors/9606.protein.aliases.v12.0.txt.gz`, `9606.protein.links.detailed.v12.0.txt.gz` | no | STRING v12.0 human downloads (taxon 9606), from string-db.org |
+| `data/factors/omnipath_enzsub.tsv` | no | OmniPath enzyme-substrate table (phosphorylation rows are used); the manuscript records snapshots taken on 22 January and 28 September 2026, and the exact export command is not recorded here |
+| `analysis/factor_test_results_pair.json`, `..._pairexperimental.json`, `..._pairexperimental_ctrl.json` | no | stored results of the contextual-evidence evaluation shown on the Methods and evaluation page; not in this repository and not deposited. The server fails at start-up without them. |
+| `app/evidence/lookup_evidence.py` | (this repository) | included |
+| `app/evidence/evidence.sqlite` (about 130 MB) | no | offline evidence database built from STRING, Human Protein Atlas and OmniPath; not included, and its build script is not part of this repository |
+| `app/web/3Dmol-min.js` | no | 3Dmol.js (BSD-3-Clause), download from https://3dmol.csb.pitt.edu |
+| `data/iso_canon_map.json` | no | built by `tests/build_iso_canon_map.py` (needs network access to UniProt) |
+| `data/full_proteome/` | no | extended precomputed matrix (optional; available through the lab web server only) |
+| `data/af_cache/`, `data/iso_cache/` | no | caches created at run time (writable) |
+
+**Status.** With the items marked "no" supplied, the server starts and answers the Explore queries. This repository does not contain the scripts that produce `release.json`, `structure_confidence.npy`, the `sequence` column, `evidence.sqlite` or the `analysis/` result files, so a third party cannot yet rebuild the complete site from GitHub and Zenodo alone. The repository is provided as the source of the web interface and its API; the model, checkpoints and the scoring workflow are in the Zenodo records.
 
 ## Live scoring service contract
 The app calls these endpoints (JSON over HTTP, same network, not exposed publicly): `GET /health`; `POST /score` (one kinase–site pair; substrate given as accession, sequence or structure); `POST /rank-kinases` (all kinases at one site); `POST /rank-sites` (all sites of a protein for one kinase). The service returns uncalibrated logits identical to the atlas for atlas-comparable inputs and enforces its own size and rate limits. The scoring service is not part of this repository.

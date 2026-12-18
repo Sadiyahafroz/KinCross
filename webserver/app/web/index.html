@@ -359,8 +359,8 @@ table.abt{border-collapse:collapse;width:100%;max-width:760px;margin:6px 0 12px}
  <p class="abp"><a class="lnk" href="/evaluation#exact" target="_blank" rel="noopener">Performance evaluation and limitations</a></p>
 
  <h2 class="abh" id="ab-data">Data availability and citation</h2>
- <div class="abl"><b>Prediction atlas</b><span>Not yet publicly available. Release planned with the publication. The extended atlas is provided through this website only.</span></div>
- <div class="abl"><b>Model checkpoints and source code</b><span>Not yet publicly available. Release planned with the publication.</span></div>
+ <div class="abl"><b>Prediction atlas</b><span>Zenodo, DOI 10.5281/zenodo.24387961. Restricted during peer review; to be made public on acceptance. The extended atlas is provided through this website only.</span></div>
+ <div class="abl"><b>Model checkpoints and source code</b><span>Checkpoints: Zenodo, DOI 10.5281/zenodo.24387961. Inference and analysis code: Zenodo, DOI 10.5281/zenodo.24387994. Both restricted during peer review; to be made public on acceptance. The web-server source code is on GitHub.</span></div>
  <div class="abl" id="ab-cite"><b>How to cite</b><span>Afroz S, Ray A. KinCROSS: cross-attention modelling of kinase-family specificity and phosphosite recognition breadth. Manuscript in preparation. A full citation will be added on publication.</span></div>
 
  <h2 class="abh" id="ab-ack">Acknowledgements</h2>
@@ -380,7 +380,7 @@ table.abt{border-collapse:collapse;width:100%;max-width:760px;margin:6px 0 12px}
  </div>
 </section>
 </main>
-<footer>KinCROSS · Ray Lab, IIIT-Delhi · <a onclick="goAbout('ab-cite')">Citation</a> · <a onclick="goAbout('ab-data')">Data availability</a> · <a onclick="go('contact')">Contact</a> · Release <span id="pgv">v1.7.1</span></footer>
+<footer>KinCROSS · Ray Lab, IIIT-Delhi · <a onclick="goAbout('ab-cite')">Citation</a> · <a onclick="goAbout('ab-data')">Data availability</a> · <a onclick="go('contact')">Contact</a> · Release <span id="pgv">v1.7.2</span></footer>
 
 <script src="/static/3Dmol-min.js"></script>
 <datalist id="sug"></datalist><div id="tt"></div>
@@ -723,7 +723,7 @@ async function doPredict(){
 
 /* ---- about / evidence ---- */
 /* ---- page version guard: warn if this tab holds an older page than the server ---- */
-const PAGE_V='1.7.1';
+const PAGE_V='1.7.2';
 async function checkVersion(txtOverride){try{const t=txtOverride||await (await fetch('/?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const PAGE_V='([^']+)'/);if(m&&m[1]!==PAGE_V){let b=document.getElementById('newv');if(!b){b=document.createElement('div');b.id='newv';b.innerHTML='A newer version of this page is available (v'+m[1]+'; you have v'+PAGE_V+'). <button onclick="location.reload()">Reload</button>';document.body.appendChild(b);}b.style.display='flex';return m[1];}}catch(e){}return null;}
 setTimeout(checkVersion,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion();});
 </script></body></html>

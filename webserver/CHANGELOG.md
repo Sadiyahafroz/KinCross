@@ -1,6 +1,8 @@
-## Unreleased
-Added `KINCROSS_HOME` setting, `DEPLOYMENT.md` and example service/proxy files. No change to scores or model logic.
 # Changelog
+## 1.7.2 (2026-12-18)
+* Methods and evaluation page: benchmark cohort corrected to 29,484 pairs; the 0.749 and 0.754 values are attributed to the newly trained control and KINR models (not to the released ensemble, and not to the first-256 input); AlphaFold provenance statement updated; data-availability statements give the Zenodo DOIs.
+* Fix: kinases without a family or group label (SBK3, RIOK2) are labelled `Unassigned`; `/api/kinases` previously failed with a server error for these entries. Added `app/kinmeta.py` and `tests/check_kinase_metadata.py`.
+* Added `KINCROSS_HOME` setting, `DEPLOYMENT.md` (with a file-by-file table of what the server needs) and example service/proxy files. No change to scores, model logic or atlas values.
 ## 1.7.1 (2026-12-15)
 Corrections after an independent audit: contextual-evidence evaluation described as a post-hoc analysis with labelled weightings and controls; evidence-badge wording; standardised-score description; structure provenance statement; public model name.
 ## 1.7.0 (2026-12-14)

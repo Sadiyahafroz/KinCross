@@ -11,13 +11,16 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 ROOT = Path(os.environ.get("KINCROSS_HOME") or Path(__file__).resolve().parent.parent)
+import sys as _sys0
+_sys0.path.insert(0, str(Path(__file__).resolve().parent))   # lets us import the helper modules next to this file
+from kinmeta import normalise_kinase_table
 ATL = ROOT / "data/atlas_rc2/candidate"
 EVD = ROOT / "data/atlas_rc2/evidence_v1"
 F = ROOT / "data/factors"
 WEB = ROOT / "app/web"
 SCORER = os.environ.get("KINCROSS_SCORER_URL", "http://127.0.0.1:8072")
 
-kin = pd.read_csv(ATL / "kinases.tsv", sep="\t")
+kin = normalise_kinase_table(pd.read_csv(ATL / "kinases.tsv", sep="\t"))   # missing family/group -> "Unassigned"
 sites = pd.read_csv(ATL / "sites.tsv", sep="\t", usecols=["accession", "position_1based", "site", "gene", "sequence"])
 S = np.load(ATL / "scores.npy", mmap_mode="r")          # (kinases, sites)
 KM = np.load(ATL / "kinase_mean.npy")
