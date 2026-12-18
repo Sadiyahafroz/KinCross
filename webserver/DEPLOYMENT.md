@@ -1,6 +1,6 @@
 # Deploying the KinCROSS web server
 
-The web server is a **front end**. It needs (1) the precomputed atlas files, (2) an offline evidence resource and (3) a separate **live scoring service** that runs the three KinCROSS checkpoints on a GPU. None of these is included in this repository. The atlas and the three checkpoints are deposited at Zenodo (DOI 10.5281/zenodo.24387961), and the inference and scoring code at Zenodo (DOI 10.5281/zenodo.24387994); both records are restricted during peer review. The evidence reader `app/evidence/lookup_evidence.py` is included, but not its database.
+The web server is a **front end**. It needs (1) the precomputed atlas files, (2) an offline evidence resource and (3) a separate **live scoring service** that runs the three KinCROSS checkpoints on a GPU. None of these is included in this repository. The atlas and the three checkpoints are deposited at Zenodo (DOI 10.5281/zenodo.24387961), and the inference and scoring code at Zenodo (DOI 10.5281/zenodo.24387994); both records are restricted during peer review (intended to be made public on acceptance). The evidence reader `app/evidence/lookup_evidence.py` is included, but not its database.
 
 ## Architecture
 ```

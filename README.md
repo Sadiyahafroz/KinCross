@@ -1,11 +1,11 @@
 # KinCROSS
 
-**Cross-attention modelling of kinase–substrate compatibility.**
+**Contextual protein modelling of kinase–substrate compatibility.**
 KinCROSS estimates how compatible a human protein kinase is with a candidate phosphorylation site (a serine, threonine or tyrosine residue), using protein sequence and AlphaFold-derived structure information.
 
-> **Status:** manuscript in preparation. This repository contains the **web-server source code** only. The prediction atlas and model checkpoints (Zenodo, DOI [10.5281/zenodo.24387961](https://doi.org/10.5281/zenodo.24387961)) and the inference and analysis code (Zenodo, DOI [10.5281/zenodo.24387994](https://doi.org/10.5281/zenodo.24387994)) are deposited; both records are restricted during peer review and are to be made public on acceptance.
+> **Status:** manuscript in preparation. This repository contains the **web-server source code** only. The prediction atlas and model checkpoints (Zenodo, DOI [10.5281/zenodo.24387961](https://doi.org/10.5281/zenodo.24387961)) and the inference and analysis code (Zenodo, DOI [10.5281/zenodo.24387994](https://doi.org/10.5281/zenodo.24387994)) are deposited; both records are restricted during peer review and are intended to be made public on acceptance (the licence will be stated then).
 >
-> Afroz S, Ray A. *KinCROSS: cross-attention modelling of kinase-family specificity and phosphosite recognition breadth.* In preparation. A full citation and DOIs will be added on publication.
+> Afroz S, Ray A. *Contextual protein modelling reveals the multiscale organisation of kinase–substrate compatibility.* In preparation. A full citation and DOIs will be added on publication.
 
 ## What KinCROSS does
 - Scores a kinase against a candidate site and ranks all kinases for one site, or all sites of one protein for one kinase.
@@ -33,14 +33,14 @@ Detailed methods, benchmarks and limitations are given in the manuscript and on 
 
 ## Data and code availability
 - **This repository (GitHub):** source code of the web interface and its API.
-- **Zenodo 10.5281/zenodo.24387961:** prediction atlas (383 catalytic-domain kinases × 464,604 sites) and the three model checkpoints. Restricted during peer review, to be made public on acceptance.
-- **Zenodo 10.5281/zenodo.24387994:** code for model inference, atlas look-up, training, the cross-validation and peptide-library comparisons, figure generation and the scoring service. Restricted during peer review, to be made public on acceptance.
+- **Zenodo 10.5281/zenodo.24387961:** prediction atlas (383 catalytic-domain kinases × 464,604 sites) and the three model checkpoints. Restricted during peer review, intended to be made public on acceptance.
+- **Zenodo 10.5281/zenodo.24387994:** code for model inference, atlas look-up, training, the cross-validation and peptide-library comparisons, figure generation and the scoring service (MIT licence). Restricted during peer review, intended to be made public on acceptance. Reviewer access: on request to the corresponding author.
 - **Not deposited:** the extended full-proteome matrix (lab web server only) and the kinase–substrate training tables, which are compiled from resources whose licences restrict redistribution.
 
 This repository alone does not run end to end, and the Zenodo atlas does not by itself provide the files the server reads at start-up (for example the `sequence` column of the site table, `release.json`, `structure_confidence.npy`, the evidence database and the result files in `analysis/`). `webserver/DEPLOYMENT.md` lists each required file, whether it is deposited, and where it comes from. Tested with Python 3.10.12 (Linux x86-64).
 
 ## License
-MIT for the code in this repository (see `LICENSE`). It does not cover the atlas, checkpoints or other data; their licence is stated in the Zenodo records.
+MIT for the code in this repository (see `LICENSE`). It does not cover the atlas, checkpoints or other data; the licence of the data records will be stated when they are made public.
 
 ## Contact
 Ray Lab, Department of Computational Biology, IIIT-Delhi.
