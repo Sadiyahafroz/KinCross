@@ -1,0 +1,8 @@
+kinase,substrate,position_1based,residue,reference_logit,atlas_logit,reference_source
+CDK2,P04637,315,S,2.881399631500244,2.881401538848877,"web scorer, same checkpoints (portable-vs-production test 15 Dec 2026)"
+GSK3B,P49841,9,S,2.7620058059692383,2.7620060443878174,same
+AKT1,P49841,9,S,5.654862880706787,5.65487003326416,same
+ATR,P04637,15,S,4.1908159255981445,,same; ATR = first-256 fallback kinase (not in atlas)
+MAPK1,P04637,15,S,3.7919375896453857,3.791936159133911,same
+SRC,P04637,220,Y,2.7465875148773193,2.746586322784424,same
+AKT1,P17535,100,S,3.46618,3.4661788940429688,"atlas lookup, checked against live server 15 Dec 2026 (JUND S100)"

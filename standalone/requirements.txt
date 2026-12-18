@@ -1,0 +1,9 @@
+# Top-level versions this package was installed and tested with (macOS arm64, CPU, Python 3.13.11, 18 Dec 2026).
+# Full resolved list: requirements-tested-macos-cpu.txt
+torch==2.16.0
+transformers==5.27.1
+numpy==2.5.5
+h5py==3.16.0
+# Also tested end to end on a Linux GPU server (NVIDIA H100 NVL, CUDA 12.4, Python 3.12): torch==2.6.0+cu124  transformers==5.8.1  h5py==3.16.0  numpy==1.24.4
+# and on that server's CPU in a fresh venv: torch==2.16.0+cpu transformers==5.27.1 numpy==2.5.5 h5py==3.16.0.
+# (The earlier portable scorer ran with torch 2.6.0 / transformers 5.22.2.)

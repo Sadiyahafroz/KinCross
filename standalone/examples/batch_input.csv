@@ -1,0 +1,7 @@
+kinase,substrate,position,residue,tag
+CDK2,P04637,315,S,cdk2_tp53_s315
+GSK3B,P49841,9,S,gsk3b_s9
+AKT1,P17535,100,S,akt1_jund_s100
+,P04637,15,S,tp53_s15_all_selected_kinases
+CDK2,P04637,316,S,not_sty_example
+NOTAKINASE,P04637,15,S,unknown_kinase_example
